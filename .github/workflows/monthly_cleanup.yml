@@ -21,7 +21,8 @@ jobs:
       - name: Install Postgres client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: Size before
-        run: psql "$SUPABASE_DB_URL" -At -c "select 'before: ' || pg_size_pretty(pg_database_size(current_database()))"
+        run: |
+          psql "$SUPABASE_DB_URL" -At -c "select 'before: ' || pg_size_pretty(pg_database_size(current_database()))"
       - name: Clean up
         run: psql "$SUPABASE_DB_URL" -f sql/monthly_cleanup.sql
       - name: Size after (fails above 450 MB)
