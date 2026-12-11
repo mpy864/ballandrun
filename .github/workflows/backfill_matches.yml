@@ -1,0 +1,40 @@
+name: Backfill WTT Matches
+
+# Run by hand to recover matches the daily sync missed (it only looks back 21 days).
+# Leave event_ids empty to fetch every event that ended in the last N days,
+# or give comma-separated WTT event IDs to fetch just those.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: 'Fetch events that ended in the last N days'
+        default: '60'
+      event_ids:
+        description: 'Optional: WTT event IDs, comma-separated (e.g. 3250,3337)'
+        default: ''
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests supabase beautifulsoup4 lxml
+      - name: Fetch matches
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          LOOKBACK: ${{ github.event.inputs.lookback_days }}
+          EVENTS: ${{ github.event.inputs.event_ids }}
+        run: |
+          if [ -n "$EVENTS" ]; then
+            args=""
+            for id in $(echo "$EVENTS" | tr ',' ' '); do args="$args --event-id $id"; done
+            python scripts/fetch_matches.py $args
+          else
+            python scripts/fetch_matches.py --lookback-days "$LOOKBACK"
+          fi
