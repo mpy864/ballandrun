@@ -1,0 +1,31 @@
+name: Monthly Database Clean-up
+
+# Keeps Supabase under the Free plan's 500 MB limit. If the database goes over,
+# Supabase blocks the API and the dashboard and every fetcher stop (this happened in Nov 2026).
+# Rules are in sql/monthly_cleanup.sql. The run fails if the database is still above 450 MB.
+
+on:
+  schedule:
+    - cron: '30 21 1 * *'   # 21:30 UTC on the 1st = 03:00 IST on the 2nd of every month
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PGCONNECT_TIMEOUT: '20'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Postgres client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Size before
+        run: psql "$SUPABASE_DB_URL" -At -c "select 'before: ' || pg_size_pretty(pg_database_size(current_database()))"
+      - name: Clean up
+        run: psql "$SUPABASE_DB_URL" -f sql/monthly_cleanup.sql
+      - name: Size after (fails above 450 MB)
+        run: |
+          mb=$(psql "$SUPABASE_DB_URL" -At -c "select pg_database_size(current_database())/1048576")
+          echo "after: ${mb} MB (Free plan limit 500 MB)"
+          [ "$mb" -lt 450 ]
