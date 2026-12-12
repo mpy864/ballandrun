@@ -25,6 +25,8 @@ jobs:
                       walk(v, path + "." + k, depth + 1)
               elif isinstance(o, list) and o:
                   walk(o[0], path + "[0]", depth + 1)
-          walk(d)
-          print("SAMPLE", json.dumps(d, default=str)[:4000])
+          for b in d["Competition"]["Bracket"]:
+              print("BRACKET", b.get("Code"), [ (bi.get("Code"), len(bi.get("BracketItem") or [])) for bi in b.get("BracketItems") or []])
+          item = d["Competition"]["Bracket"][0]["BracketItems"][0]["BracketItem"][0]
+          print("ITEM", json.dumps(item, default=str)[:5000])
           PY
