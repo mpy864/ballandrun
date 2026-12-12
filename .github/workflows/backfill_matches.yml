@@ -1,18 +1,33 @@
 name: Backfill WTT Matches
 
 # Run by hand to recover matches the daily sync missed (it only looks back 21 days).
-# Leave event_ids empty to fetch every event that ended in the last N days,
-# or give comma-separated WTT event IDs to fetch just those.
+#
+# source = results: re-read WTT's result feed (works only while WTT still serves the
+#                   match cards, i.e. a few weeks after the event)
+# source = draws:   read the event draws instead (works for older events too, but only
+#                   knockout and qualifying rounds; group matches are not in the draws).
+#                   Needs event_ids.
+#
+# Leave event_ids empty (results only) to fetch every event that ended in the last N days.
 
 on:
   workflow_dispatch:
     inputs:
+      source:
+        description: 'results or draws'
+        type: choice
+        options: [results, draws]
+        default: results
       lookback_days:
-        description: 'Fetch events that ended in the last N days'
+        description: 'results only: fetch events that ended in the last N days'
         default: '60'
       event_ids:
-        description: 'Optional: WTT event IDs, comma-separated (e.g. 3250,3337)'
+        description: 'WTT event IDs, comma-separated (e.g. 3250,3376). Required for draws.'
         default: ''
+      dry_run:
+        description: 'draws only: parse and print, write nothing'
+        type: boolean
+        default: false
 
 jobs:
   backfill:
@@ -25,16 +40,23 @@ jobs:
           python-version: '3.11'
       - run: pip install requests supabase beautifulsoup4 lxml
       - name: Fetch matches
+        working-directory: scripts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SOURCE: ${{ github.event.inputs.source }}
           LOOKBACK: ${{ github.event.inputs.lookback_days }}
           EVENTS: ${{ github.event.inputs.event_ids }}
+          DRY: ${{ github.event.inputs.dry_run }}
         run: |
-          if [ -n "$EVENTS" ]; then
-            args=""
-            for id in $(echo "$EVENTS" | tr ',' ' '); do args="$args --event-id $id"; done
-            python scripts/fetch_matches.py $args
+          args=""
+          for id in $(echo "$EVENTS" | tr ',' ' '); do args="$args --event-id $id"; done
+          if [ "$SOURCE" = "draws" ]; then
+            [ -n "$args" ] || { echo "draws needs event_ids"; exit 1; }
+            [ "$DRY" = "true" ] && args="$args --dry-run"
+            python backfill_brackets.py $args
+          elif [ -n "$args" ]; then
+            python fetch_matches.py $args
           else
-            python scripts/fetch_matches.py --lookback-days "$LOOKBACK"
+            python fetch_matches.py --lookback-days "$LOOKBACK"
           fi
