@@ -164,6 +164,37 @@ WTT_2026_EVENT_IDS = {
     3482: ("WTT Youth Contender Gaborone 2026",    "2026-11-14"),
     3469: ("WTT Youth Contender Perth 2026",       "2026-11-18"),
 }
+def _add_calendar_events() -> None:
+    """Add WTT events from the wtt_events calendar that the list above does not have.
+
+    The list above was typed in by hand for 2026. Once it runs out, every feed that reads it
+    (this script, live_updater.py, backfill_events.py, the data-quality check) would silently
+    stop — so from Jan 2027 nothing new would arrive unless someone edited code. The calendar
+    sync (fetch_events.py) already keeps wtt_events up to date, 2027 included, so new WTT
+    events are taken from there. The hand-typed entries still win where both exist.
+    """
+    try:
+        sb = create_client(SUPABASE_URL, SUPABASE_KEY)
+        rows = (sb.table("wtt_events")
+                .select("event_id,event_name,event_type,end_date")
+                .ilike("event_type", "WTT%")
+                .gte("end_date", "2026-12-01")
+                .execute().data or [])
+    except Exception as e:
+        print(f"  [!] calendar lookup failed, using the built-in list only: {e}")
+        return
+    added = 0
+    for r in rows:
+        eid, name, end = r.get("event_id"), r.get("event_name"), r.get("end_date")
+        if eid and name and end and eid not in WTT_2026_EVENT_IDS:
+            WTT_2026_EVENT_IDS[eid] = (name, end)
+            added += 1
+    if added:
+        print(f"  [Events] {added} WTT event(s) added from the calendar")
+
+
+_add_calendar_events()
+
 RESULTS_URL = (
     "https://wtt-website-live-events-api-prod-cmfzgabgbzhphabb.eastasia-01"
     ".azurewebsites.net/api/cms/GetOfficialResult"

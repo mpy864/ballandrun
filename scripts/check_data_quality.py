@@ -272,7 +272,15 @@ def source_has_results(eid):
         if r.status_code != 200:
             return None
         data = r.json()
-        return bool(data)
+        if not data:
+            return False
+        # WTT keeps the result list for a finished event but drops the match cards
+        # (scores, players) a few weeks after it ends. A list with no cards cannot be
+        # collected any more, so it is a lost gap, not a broken ingest.
+        if isinstance(data, list) and not any(isinstance(c, dict) and c.get("match_card")
+                                              for c in data):
+            return "purged"
+        return True
     except Exception:
         return None
 
@@ -324,10 +332,12 @@ def check_finished_events(db):
     # Only now, and only for the handful that came up short, ask the source. One request
     # per empty event keeps this cheap — asking for all 90 every day would not be.
     empty.sort(key=lambda r: r[2])
-    quiet, unknown = [], []
+    quiet, unknown, purged = [], [], []
     for eid, name, end, n in empty:
         has = source_has_results(eid)
-        if has is True:
+        if has == "purged":
+            purged.append(name)
+        elif has is True:
             fail("finished events",
                  f"{name} ({eid}) ended {end} with {n} match(es), but WTT is publishing "
                  f"results for it — the ingest is not collecting them")
@@ -341,6 +351,10 @@ def check_finished_events(db):
            f"{', '.join(quiet[:4])}{'…' if len(quiet) > 4 else ''}")
     if unknown:
         ok(f"could not reach WTT for {len(unknown)} event(s): {', '.join(unknown[:4])}")
+    if purged:
+        ok(f"{len(purged)} finished event(s) missed while the pipeline was down; WTT no "
+           f"longer serves their match cards, so they cannot be recovered: "
+           f"{', '.join(purged[:4])}{'…' if len(purged) > 4 else ''}")
 
 
 def check_freshness(db):

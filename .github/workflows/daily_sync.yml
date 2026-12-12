@@ -13,7 +13,7 @@ name: Daily WTT Data Sync
 on:
   schedule:
     # 00:30 UTC = 06:00 IST — runs every day
-    - cron: '30 0 * * *'
+    - cron: '47 0 * * *'   # 06:17 IST. Off the :00/:30 marks, which GitHub skips under load
   workflow_dispatch:
 
 env:
