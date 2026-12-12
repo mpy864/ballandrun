@@ -1,0 +1,30 @@
+name: Probe WTT results shape
+on:
+  push:
+    branches: [probe-wtt]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, requests
+          URL = ("https://wtt-website-api-vm-frontdoor-hhaec5epbhdyfugz.a01.azurefd.net"
+                 "/liveeventsapi/api/cms/GetBrackets/3376/TTEMSINGLES-------------------------------")
+          H = {"User-Agent": "Mozilla/5.0", "Accept": "application/json",
+               "Referer": "https://www.worldtabletennis.com/", "Origin": "https://www.worldtabletennis.com"}
+          r = requests.get(URL, headers=H, timeout=30)
+          print("HTTP", r.status_code, len(r.content))
+          d = r.json()
+          def walk(o, path="", depth=0):
+              if depth > 5: return
+              if isinstance(o, dict):
+                  for k, v in o.items():
+                      t = type(v).__name__ + (f"[{len(v)}]" if isinstance(v, (list, dict)) else "")
+                      print("KEY", path + "." + k, t, (repr(v)[:60] if not isinstance(v, (list, dict)) else ""))
+                      walk(v, path + "." + k, depth + 1)
+              elif isinstance(o, list) and o:
+                  walk(o[0], path + "[0]", depth + 1)
+          walk(d)
+          print("SAMPLE", json.dumps(d, default=str)[:4000])
+          PY
