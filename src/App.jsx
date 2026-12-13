@@ -5,7 +5,6 @@ import DynamicOKRDashboard from './components/DynamicOKRDashboard.jsx'
 import IndiaDashboard from './pages/IndiaDashboard.jsx'
 import H2HDashboard from './components/H2HDashboard.jsx'
 import LivePage from './pages/LivePage.jsx'
-import AsianGamesPage from './pages/AsianGamesPage.jsx'
 import TournamentPage from './pages/TournamentPage.jsx'
 import YouthPipelinePage from './pages/YouthPipelinePage.jsx'
 import PlayerPage from './pages/PlayerPage.jsx'
@@ -59,9 +58,10 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
         <Route path="/live" element={<LivePage />} />
-        {/* Public by design: migration 032 opens the ag2026_* tables to anon so
-            this board can be shared by link with no sign-up. */}
-        <Route path="/asiangames" element={<AsianGamesPage />} />
+        {/* The Asian Games board and the Tennis page were removed in Dec 2026.
+            Old links land on the nearest live page instead of an error. */}
+        <Route path="/asiangames" element={<Navigate to="/" replace />} />
+        <Route path="/sport/tennis" element={<Navigate to="/sport/tt" replace />} />
         {/* Outside the shell: the reset link arrives with a recovery session, not an
             approved one, so it must not pass through the approval gate. */}
         <Route path="/reset" element={<ResetPasswordPage />} />

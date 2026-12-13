@@ -21,15 +21,6 @@ export const SPORTS = [
     blurb: 'WTT & ITTF world rankings, results and title forecasts',
     accent: '#2563eb',
   },
-  {
-    key: 'tennis',
-    name: 'Tennis',
-    icon: '🎾',
-    live: true,
-    federation: 'All India Tennis Association',
-    blurb: 'ATP / WTA rankings (senior) — matches & juniors next',
-    accent: '#16a34a',
-  },
 ]
 
 export const CATEGORIES = [
@@ -79,14 +70,6 @@ export const ROSTER = {
     { category: 'tagg', youth: true, age: 'U17', players: [{ id: 145804, name: 'Hansini Mathan' }],         events: [['GS', 24], ['GD', 47], ['XD', 127]] },
     { category: 'tagg', youth: true, age: 'U15', players: [{ id: 202918, name: 'Ahona Ray' }],              events: [['GS', 22], ['GD', 58]] },
     { category: 'tagg', youth: true, age: 'U15', players: [{ id: 213004, name: 'Sreejani Chakraborty' }],   events: [['GS', 27], ['GD', 58]] },
-  ],
-
-  // Static placeholder until the tennis ranking adapter is built.
-  tennis: [
-    { category: 'core',        discipline: 'MS', players: [{ name: 'Sumit Nagal' }] },
-    { category: 'core',        discipline: 'WS', players: [{ name: 'Sahaja Yamalapalli' }] },
-    { category: 'development', discipline: 'MS', players: [{ name: 'Manas Dhamne' }] },
-    { category: 'development', discipline: 'WS', players: [{ name: 'Shrivalli Bhamidipaty' }] },
   ],
 }
 

@@ -8,7 +8,6 @@ import { loadWatchlist } from '../lib/watchlist.js'
 import SquadBoard from './SquadBoard.jsx'
 import { TalentTab, CompareTab } from './sportTabs.jsx'
 import EventsTab from './eventsTab.jsx'
-import TennisView from './tennisView.jsx'
 
 // ─── Atoms ────────────────────────────────────────────────────────────────────
 
@@ -354,7 +353,7 @@ export default function SportPage() {
               </div>
               <button onClick={() => navigate('/okr')} style={{ fontSize: 12, fontWeight: 600, color: 'var(--tops-slate)', background: 'none', border: 'none', cursor: 'pointer' }}>OKR</button>
             </div>
-            {sportKey !== 'tennis' && <div style={{ display: 'flex', gap: 24, marginTop: 16, borderBottom: '1px solid var(--tops-border)' }}>
+            {<div style={{ display: 'flex', gap: 24, marginTop: 16, borderBottom: '1px solid var(--tops-border)' }}>
               {TABS.map(t => (
                 <button key={t.key} onClick={() => setTab(t.key)} style={{
                   padding: '0 0 10px', marginBottom: -1, background: 'none', border: 'none', cursor: 'pointer',
@@ -373,9 +372,7 @@ export default function SportPage() {
             </div>
           )}
 
-          {sportKey === 'tennis' ? (
-            <TennisView />
-          ) : loading ? (
+          {loading ? (
             <div style={{ textAlign: 'center', padding: '80px 0', color: '#94a3b8', fontSize: 14 }}>Loading {sport.name}…</div>
           ) : tab === 'squad' ? (
             <SquadBoard sport={sport} entries={entries} lookup={lookup} scores={scores} pairScores={pairScores} watch={watch} movers={movers} upcoming={upcoming} squadEventIds={squadEventIds} squadIds={squadIds} loading={loading} />

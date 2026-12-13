@@ -8,18 +8,6 @@ import { card, chip, T } from '../lib/ui.js'
 // ─── Crafted line marks (no emoji) ────────────────────────────────────────────
 function SportMark({ sport, size = 24 }) {
   const c = sport.accent
-  if (sport.key === 'tennis') {
-    // racquet: oval head + strings + straight handle down (not a magnifier)
-    return (
-      <svg viewBox="0 0 28 28" width={size} height={size} fill="none"
-        stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="12.5" cy="9.5" rx="6.2" ry="7" />
-        <path d="M12.5 3 V16 M6.4 9.5 H18.6" opacity="0.4" strokeWidth="1.3" />
-        <path d="M12.5 16.5 V22.5" strokeWidth="2.6" />
-        <circle cx="21.5" cy="5.5" r="1.7" fill={c} stroke="none" />
-      </svg>
-    )
-  }
   // table tennis: paddle — round head + straight handle down + ball
   return (
     <svg viewBox="0 0 28 28" width={size} height={size} fill="none"
